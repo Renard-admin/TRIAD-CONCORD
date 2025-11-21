@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEO-TOTEM | CLAN ECOSYSTEM</title>
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;600;700&family=Inter:wght@300;400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- ICONS -->
+    <script src="https://unpkg.com/lucide@0.292.0/dist/umd/lucide.min.js"></script>
+
+    <!-- TAILWIND -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                        oswald: ['Oswald', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-out',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- THREE.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- REACT -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; color: white; transition: background-color 1s ease; }
+        
+        /* SCROLLBARS */
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+
+        /* --- THEMES --- */
+
+        /* RAY (OCEAN NEON) */
+        body.theme-ray { font-family: 'Orbitron', sans-serif; background: #001529; }
+        .theme-ray .glass { background: rgba(4, 20, 35, 0.9); border: 1px solid rgba(0, 229, 255, 0.2); box-shadow: 0 0 30px rgba(0, 229, 255, 0.1); backdrop-filter: blur(15px); border-radius: 12px; }
+        .theme-ray .accent-text { color: #00E5FF; text-shadow: 0 0 15px rgba(0, 229, 255, 0.6); }
+        .theme-ray .btn-primary { background: linear-gradient(90deg, #00E5FF, #0090b8); color: #000; font-weight: 800; border-radius: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .theme-ray input, .theme-ray textarea, .theme-ray select { background: #020b14; border: 1px solid #004d57; color: #00E5FF; }
+
+        /* AUK (ARCTIC CLEAN) */
+        body.theme-auk { font-family: 'Inter', sans-serif; background: #Eef2f6; color: #0B0B0D; }
+        .theme-auk .glass { background: rgba(255, 255, 255, 0.95); border: 1px solid #cbd5e1; box-shadow: 0 10px 30px rgba(0,0,0,0.08); backdrop-filter: blur(20px); border-radius: 6px; }
+        .theme-auk .accent-text { color: #0f172a; font-weight: 800; letter-spacing: -0.5px; }
+        .theme-auk .btn-primary { background: #0f172a; color: white; font-weight: 600; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .theme-auk input, .theme-auk textarea, .theme-auk select { background: #fff; border: 1px solid #94a3b8; color: #0f172a; }
+
+        /* BADGER (WILD IRON) */
+        body.theme-badger { font-family: 'Rajdhani', sans-serif; background: #0a0a0a; color: #e5e5e5; }
+        .theme-badger .glass { background: #111; border: 2px solid #8a5a2b; box-shadow: 0 0 0 1px #000; border-radius: 2px; clip-path: polygon(0 0, 100% 0, 100% 98%, 98% 100%, 0 100%); }
+        .theme-badger .accent-text { color: #FF9F1C; text-transform: uppercase; letter-spacing: 2px; font-weight: 900; }
+        .theme-badger .btn-primary { background: #FF9F1C; color: #000; font-weight: 900; text-transform: uppercase; clip-path: polygon(5% 0, 100% 0, 100% 90%, 95% 100%, 0 100%, 0 10%); transition: transform 0.1s; }
+        .theme-badger input, .theme-badger textarea, .theme-badger select { background: #050505; border: 1px solid #8a5a2b; color: #FF9F1C; font-family: 'Oswald'; }
+
+        /* AUTH INPUTS - SOLID BLACK */
+        .auth-input { 
+            background-color: #000000 !important; 
+            border: 1px solid #333 !important; 
+            color: #ffffff !important; 
+            font-weight: 600;
+            opacity: 1 !important;
+            -webkit-text-fill-color: #ffffff !important;
+            font-family: 'Inter', sans-serif;
+        }
+        .auth-input:focus { border-color: #00E5FF !important; outline: none; box-shadow: 0 0 15px rgba(0,229,255,0.2); }
+        
+        /* Custom Date Input Styling */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        .theme-auk input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0);
+        }
+    </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- FIREBASE CONFIG -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDnRsF58oHqByZMO__cbQcjXqis5uUGuv8",
+        authDomain: "clan-b7166.firebaseapp.com",
+        projectId: "clan-b7166",
+        storageBucket: "clan-b7166.firebasestorage.app",
+        messagingSenderId: "330632159326",
+        appId: "1:330632159326:web:0b90a5344478709504d4cf"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    window.FB = {
+        auth: getAuth(app),
+        db: getFirestore(app),
+        createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+        collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, serverTimestamp
+    };
+</script>
+
+<!-- APP LOGIC -->
+<script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    
+    // --- CONFIG ---
+    const ADMIN_PHONE = "+77475550270"; // SUPREME OWNER
+
+    // --- RANKS ---
+    const RANKS = [
+        { id: 0, title: 'Novice (I)', xp: 0 },
+        { id: 1, title: 'Initiate (II)', xp: 100 },
+        { id: 2, title: 'Adept (III)', xp: 300 },
+        { id: 3, title: 'Specialist (IV)', xp: 600 },
+        { id: 4, title: 'Master (V)', xp: 1200, canCreate: true },
+        { id: 5, title: 'Elite (VI)', xp: 2500, canCreate: true },
+        { id: 6, title: 'Guardian (VII)', xp: 5000, canCreate: true },
+        { id: 7, title: 'Totemic (VIII)', xp: 10000, canCreate: true },
+        { id: 8, title: 'SUPREME (IX)', xp: 99999, admin: true, canCreate: true }
+    ];
+
+    const THEMES = {
+        RAY: { id: 'ray', name: 'RAY CLAN', full: 'OCEAN NEON DEPTHS', style: 'rounded-2xl', colors: { main: 'text-[#00E5FF]' } },
+        AUK: { id: 'auk', name: 'AUK CLAN', full: 'ARCTIC CLEAN FUTURISM', style: 'rounded-sm', colors: { main: 'text-[#0B0B0D]' } },
+        BADGER: { id: 'badger', name: 'BADGER CLAN', full: 'WILD IRON FURY', style: 'rounded-none', colors: { main: 'text-[#FF9F1C]' } },
+        NONE: { id: 'none', name: 'NO CLAN', full: 'SYSTEM ACCESS', style: 'rounded', colors: { main: 'text-white' } }
+    };
+
+    const getTheme = (clan) => THEMES[clan?.toUpperCase()] || THEMES.NONE;
+
+    // --- ICONS ---
+    const Icon = ({ name, size = 20, className }) => {
+        const lucide = window.lucide;
+        if (!lucide) return null;
+        const icon = lucide.icons ? lucide.icons[name] : lucide[name];
+        if (!icon || typeof icon.toSvg !== 'function') return null;
+        const svg = icon.toSvg({ class: className, width: size, height: size });
+        return <span dangerouslySetInnerHTML={{ __html: svg }} style={{ display: 'inline-flex' }} />;
+    };
+
+    // --- 3D BACKGROUND ENGINE ---
+    const Background3D = ({ clan }) => {
+        const mount = useRef(null);
+        useEffect(() => {
+            if(!mount.current) return;
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            mount.current.innerHTML = '';
+            mount.current.appendChild(renderer.domElement);
+            camera.position.z = 50;
+
+            const count = 1000;
+            const particles = new THREE.BufferGeometry();
+            const pos = new Float32Array(count * 3);
+            
+            for(let i=0; i<count*3; i++) {
+                pos[i] = (Math.random()-0.5) * 150;
+                if(clan === 'badger') {
+                     if(i%3 === 1) pos[i] = (Math.random()-0.5) * 100 - 20; 
+                }
+            }
+            
+            particles.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            
+            let pColor = 0xffffff;
+            let pSize = 0.4;
+            
+            if(clan === 'ray') { pColor = 0x00E5FF; scene.fog = new THREE.FogExp2(0x001529, 0.002); }
+            if(clan === 'auk') { pColor = 0x000000; pSize=0.2; scene.fog = new THREE.FogExp2(0xEef2f6, 0.002); }
+            if(clan === 'badger') { pColor = 0xFF5500; pSize=0.5; scene.fog = new THREE.FogExp2(0x0a0a0a, 0.008); }
+
+            const material = new THREE.PointsMaterial({ color: pColor, size: pSize, transparent: true, opacity: 0.6 });
+            const starField = new THREE.Points(particles, material);
+            scene.add(starField);
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                if(clan === 'ray') { 
+                    starField.rotation.y += 0.0005; 
+                    starField.position.y = Math.sin(Date.now()*0.0003)*2; 
+                }
+                else if(clan === 'auk') { 
+                    starField.position.y -= 0.03; 
+                    if(starField.position.y < -50) starField.position.y=50; 
+                }
+                else if(clan === 'badger') { 
+                    starField.position.y += 0.04; 
+                    if(starField.position.y > 50) starField.position.y = -50;
+                    material.opacity = 0.5 + Math.sin(Date.now() * 0.005) * 0.1;
+                }
+                else { 
+                    starField.rotation.y += 0.0005; 
+                }
+                renderer.render(scene, camera);
+            };
+            animate();
+            
+            const resize = () => {
+                camera.aspect = window.innerWidth/window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+            window.addEventListener('resize', resize);
+            return () => {
+                window.removeEventListener('resize', resize);
+            }
+        }, [clan]);
+        return <div ref={mount} className="fixed inset-0 -z-50" />;
+    };
+
+    // --- GOD MODE ---
+    const GodMode = ({ onClose }) => {
+        const [users, setUsers] = useState([]);
+        const [tasks, setTasks] = useState([]);
+        const [tab, setTab] = useState('users');
+
+        useEffect(() => {
+            const { db, collection, onSnapshot } = window.FB;
+            const uSub = onSnapshot(collection(db, "users"), s => setUsers(s.docs.map(d => ({id:d.id, ...d.data()}))));
+            const tSub = onSnapshot(collection(db, "tasks"), s => setTasks(s.docs.map(d => ({id:d.id, ...d.data()}))));
+            return () => { uSub(); tSub(); };
+        }, []);
+
+        const updateField = async (uid, field, val) => await window.FB.updateDoc(window.FB.doc(window.FB.db, "users", uid), { [field]: val });
+        const delTask = async (id) => { if(confirm('Удалить задание навсегда?')) await window.FB.deleteDoc(window.FB.doc(window.FB.db, "tasks", id)); };
+
+        return (
+            <div className="fixed inset-0 z-[9999] bg-black text-white flex flex-col font-mono animate-fade-in overflow-hidden">
+                <div className="bg-red-900 p-4 flex justify-between items-center border-b border-red-600 shadow-[0_0_20px_rgba(255,0,0,0.5)] z-50 shrink-0">
+                    <h2 className="text-sm md:text-xl font-bold flex gap-3 items-center tracking-widest"><Icon name="ShieldAlert"/> GOD MODE</h2>
+                    <button onClick={onClose} className="bg-white text-red-900 px-4 py-1 md:px-6 md:py-2 rounded border-2 border-red-500 font-black hover:bg-red-100 transition text-xs md:text-base">EXIT</button>
+                </div>
+                <div className="flex bg-gray-900 border-b border-gray-800 shrink-0 overflow-x-auto">
+                    <button onClick={()=>setTab('users')} className={`px-6 py-3 font-bold whitespace-nowrap ${tab==='users'?'bg-red-800 text-white':'text-gray-400'}`}>AGENTS DB</button>
+                    <button onClick={()=>setTab('tasks')} className={`px-6 py-3 font-bold whitespace-nowrap ${tab==='tasks'?'bg-red-800 text-white':'text-gray-400'}`}>OPS CENTER</button>
+                </div>
+                <div className="flex-1 overflow-auto p-4 md:p-6 bg-black/90">
+                    {tab === 'users' && (
+                        <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm border-collapse min-w-[600px]">
+                            <thead className="bg-gray-800 text-gray-400"><tr><th className="p-3">Агент</th><th className="p-3">Контакты</th><th className="p-3">Клан</th><th className="p-3">Ранг</th><th className="p-3">Действия</th></tr></thead>
+                            <tbody>
+                                {users.map(u => (
+                                    <tr key={u.id} className="border-b border-gray-800 hover:bg-gray-900">
+                                        <td className="p-3">
+                                            <div className="font-bold text-red-400">{u.realName}</div>
+                                            <div className="text-xs text-gray-500">@{u.nick}</div>
+                                        </td>
+                                        <td className="p-3">
+                                            <div className="text-white">{u.phone}</div>
+                                            <div className="text-xs text-gray-500">{u.email}</div>
+                                        </td>
+                                        <td className="p-3">
+                                            <select value={u.clan || 'none'} onChange={(e)=>updateField(u.id, 'clan', e.target.value)} className="bg-black border border-gray-700 p-1 text-white w-24">
+                                                <option value="ray">RAY</option><option value="auk">AUK</option><option value="badger">BADGER</option><option value="none">NONE</option>
+                                            </select>
+                                        </td>
+                                        <td className="p-3">
+                                            <select value={u.rank || 0} onChange={(e)=>updateField(u.id, 'rank', Number(e.target.value))} className="bg-black border border-gray-700 p-1 text-white w-32">
+                                                {RANKS.map(r=><option key={r.id} value={r.id}>{r.id} - {r.title}</option>)}
+                                            </select>
+                                        </td>
+                                        <td className="p-3">
+                                            <button onClick={()=>updateField(u.id, 'banned', !u.banned)} className={`px-3 py-1 rounded ${u.banned?'bg-green-600':'bg-red-600'} text-white text-xs font-bold`}>
+                                                {u.banned ? 'UNBAN' : 'BAN'}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        </div>
+                    )}
+                    {tab === 'tasks' && (
+                        <div className="space-y-2">
+                            {tasks.map(t => (
+                                <div key={t.id} className="flex justify-between items-center bg-gray-900 p-4 border-l-4 border-red-500 rounded">
+                                    <div className="truncate pr-4">
+                                        <span className="text-red-500 font-bold">[{t.clan?.toUpperCase()}]</span> {t.title} 
+                                        <div className="text-gray-500 text-xs mt-1">by {t.creator} | Ends: {t.deadline || 'N/A'}</div>
+                                    </div>
+                                    <button onClick={()=>delTask(t.id)} className="text-red-500 hover:text-white p-2 shrink-0"><Icon name="Trash2"/></button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    // --- CHAT ---
+    const Chat = ({ user, isAdmin }) => {
+        const [ch, setCh] = useState('global');
+        const [msgs, setMsgs] = useState([]);
+        const [users, setUsers] = useState([]);
+        const [dmTarget, setDmTarget] = useState(null);
+        const bottomRef = useRef();
+
+        useEffect(() => {
+            const { db, collection, query, orderBy, onSnapshot } = window.FB;
+            const q = query(collection(db, "chats"), orderBy("createdAt", "asc"));
+            const unsubC = onSnapshot(q, s => setMsgs(s.docs.map(d => ({id:d.id, ...d.data()}))));
+            const unsubU = onSnapshot(collection(db, "users"), s => setUsers(s.docs.map(d => ({id:d.id, ...d.data()}))));
+            return () => { unsubC(); unsubU(); };
+        }, []);
+
+        useEffect(() => bottomRef.current?.scrollIntoView({behavior:'smooth'}), [msgs, ch, dmTarget]);
+
+        const send = async (e) => {
+            e.preventDefault();
+            const txt = e.target.txt.value.trim();
+            if(!txt) return;
+            let channel = ch;
+            if(ch === 'dm' && dmTarget) channel = `dm_${[user.uid, dmTarget.id].sort().join('_')}`;
+            await window.FB.addDoc(window.FB.collection(window.FB.db, "chats"), {
+                text: txt, user: user.nick, uid: user.uid, clan: user.clan, channel, createdAt: window.FB.serverTimestamp()
+            });
+            e.target.reset();
+        };
+
+        const delMsg = async (id) => { if(confirm('Удалить сообщение?')) await window.FB.deleteDoc(window.FB.doc(window.FB.db, "chats", id)); };
+
+        const filteredMsgs = msgs.filter(m => {
+            if(isAdmin) return true;
+            if(ch === 'global') return m.channel === 'global';
+            if(ch === 'clan') return m.channel === user.clan;
+            if(ch === 'dm' && dmTarget) return m.channel === `dm_${[user.uid, dmTarget.id].sort().join('_')}`;
+            return false;
+        });
+
+        return (
+            <div className="h-full flex flex-col animate-fade-in">
+                <div className="flex gap-2 mb-4 shrink-0 overflow-x-auto pb-2">
+                    <button onClick={()=>setCh('global')} className={`flex-1 py-2 px-3 rounded font-bold text-xs whitespace-nowrap ${ch==='global'?'btn-primary':'bg-black/40 text-gray-500 border border-gray-800'}`}>GLOBAL</button>
+                    <button onClick={()=>setCh('clan')} className={`flex-1 py-2 px-3 rounded font-bold text-xs whitespace-nowrap ${ch==='clan'?'btn-primary':'bg-black/40 text-gray-500 border border-gray-800'}`}>{user.clan?.toUpperCase()}</button>
+                    <button onClick={()=>setCh('dm')} className={`flex-1 py-2 px-3 rounded font-bold text-xs whitespace-nowrap ${ch==='dm'?'btn-primary':'bg-black/40 text-gray-500 border border-gray-800'}`}>DIRECT</button>
+                </div>
+
+                {ch === 'dm' && !dmTarget ? (
+                    <div className="flex-1 overflow-y-auto glass p-4">
+                        <h3 className="accent-text mb-4">SELECT AGENT:</h3>
+                        {users.filter(u=>u.id !== user.uid).map(u => (
+                            <div key={u.id} onClick={()=>setDmTarget(u)} className="p-3 border-b border-gray-700/50 cursor-pointer hover:bg-white/10 flex justify-between items-center">
+                                <span className="font-bold">{u.nick}</span> <span className="text-xs bg-black/20 px-2 py-1 rounded border border-white/10">{u.clan?.toUpperCase()}</span>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <>
+                        {ch === 'dm' && <button onClick={()=>setDmTarget(null)} className="text-xs mb-2 underline opacity-50 text-left">Back to Contacts</button>}
+                        <div className="flex-1 overflow-y-auto glass p-4 mb-4 flex flex-col gap-3 custom-scroll">
+                            {filteredMsgs.map(m => {
+                                const isMe = m.uid === user.uid;
+                                return (
+                                    <div key={m.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                                        <div className={`max-w-[85%] p-3 rounded-lg ${isMe ? 'bg-blue-600/20 border border-blue-500 text-white' : 'bg-white/5 border border-white/10'}`}>
+                                            {!isMe && <div className="text-[10px] font-bold mb-1 opacity-70">{m.user} [{m.clan?.toUpperCase()}] {isAdmin && <span className="text-red-500">({m.channel})</span>}</div>}
+                                            <div className="text-sm break-words">{m.text}</div>
+                                        </div>
+                                        {(isMe || isAdmin) && <button onClick={()=>delMsg(m.id)} className="text-[10px] text-red-500 hover:underline mt-1 opacity-50 hover:opacity-100">DEL</button>}
+                                    </div>
+                                );
+                            })}
+                            <div ref={bottomRef}/>
+                        </div>
+                        <form onSubmit={send} className="flex gap-2 shrink-0">
+                            <input name="txt" className="flex-1 p-3 rounded bg-black/50 border border-white/20 text-white" placeholder="Сообщение..." autoComplete="off"/>
+                            <button className="btn-primary px-4 md:px-6 py-3 rounded"><Icon name="Send"/></button>
+                        </form>
+                    </>
+                )}
+            </div>
+        );
+    };
+
+    // --- TASKS & JOBS (DEADLINE ADDED) ---
+    const TaskBoard = ({ user, theme, isAdmin }) => {
+        const [tasks, setTasks] = useState([]);
+        useEffect(() => {
+            const q = window.FB.query(window.FB.collection(window.FB.db, "tasks"), window.FB.orderBy("createdAt", "desc"));
+            return window.FB.onSnapshot(q, s => setTasks(s.docs.map(d => ({id:d.id, ...d.data()}))));
+        }, []);
+
+        const canCreate = (user.rank >= 4) || isAdmin;
+
+        const create = async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            await window.FB.addDoc(window.FB.collection(window.FB.db, "tasks"), {
+                title: fd.get('title'), 
+                desc: fd.get('desc'), 
+                price: fd.get('price'), 
+                type: fd.get('type'),
+                deadline: fd.get('deadline'), // New Field
+                creator: user.nick, 
+                creatorClan: user.clan, 
+                status: 'open', 
+                createdAt: window.FB.serverTimestamp()
+            });
+            e.target.reset();
+        };
+
+        const take = async (t) => {
+            if(t.status !== 'open') return;
+            await window.FB.updateDoc(window.FB.doc(window.FB.db, "tasks", t.id), { status: 'taken', worker: user.nick, workerClan: user.clan });
+        };
+
+        return (
+            <div className="animate-fade-in pb-24">
+                <div className="glass p-6 mb-8">
+                    <h2 className="accent-text text-xl mb-4 flex items-center gap-2"><Icon name="Briefcase"/> JOB BOARD</h2>
+                    {canCreate ? (
+                        <form onSubmit={create} className="space-y-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <input name="title" placeholder="Название миссии" required className="w-full p-3 rounded"/>
+                                <div className="flex gap-2">
+                                    <input name="price" placeholder="XP/Money" required className="w-1/2 p-3 rounded"/>
+                                    <input name="deadline" type="date" required className="w-1/2 p-3 rounded bg-black text-white"/>
+                                </div>
+                            </div>
+                            <select name="type" className="w-full p-3 rounded bg-black mb-2">
+                                <option value="global">GLOBAL (ANY)</option>
+                                <option value="intel">RAY (Intel)</option>
+                                <option value="ops">AUK (Digital)</option>
+                                <option value="force">BADGER (Physical)</option>
+                            </select>
+                            <textarea name="desc" placeholder="Детали задания..." required className="w-full p-3 h-24 rounded"></textarea>
+                            <button className="btn-primary w-full py-3 hover:scale-[1.01] transition mt-2">ПУБЛИКАЦИЯ ЗАКАЗА</button>
+                        </form>
+                    ) : (
+                        <div className="p-6 bg-red-900/10 border border-red-500/50 rounded text-center">
+                            <div className="text-red-400 font-bold mb-1">ДОСТУП К СОЗДАНИЮ ОГРАНИЧЕН</div>
+                            <div className="text-xs text-gray-400">Создавать задания могут только агенты ранга MASTER (V) и выше.</div>
+                        </div>
+                    )}
+                </div>
+                
+                <div className="grid grid-cols-1 gap-4">
+                    {tasks.map(t => (
+                        <div key={t.id} className={`glass p-5 relative overflow-hidden group transition hover:border-opacity-100 ${t.status==='taken' ? 'opacity-60 grayscale' : ''}`}>
+                            {t.status === 'taken' && (
+                                <div className="absolute inset-0 bg-black/80 z-10 flex items-center justify-center backdrop-blur-sm">
+                                    <div className={`border-4 border-current p-4 text-xl md:text-2xl font-black transform -rotate-12 uppercase text-center
+                                        ${t.workerClan==='ray'?'text-[#00E5FF]':t.workerClan==='badger'?'text-[#FF9F1C]':'text-white'}`}>
+                                        ВЫПОЛНЯЕТ: {t.workerClan}
+                                    </div>
+                                </div>
+                            )}
+                            <div className="flex flex-col md:flex-row justify-between items-start relative z-0 gap-4">
+                                <div className="flex-1">
+                                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                                        <span className="text-[10px] font-bold bg-black/30 px-2 py-1 rounded border border-white/10 uppercase">{t.type}</span>
+                                        <span className="text-[10px] font-bold text-green-400 flex items-center gap-1"><Icon name="Zap" size={10}/> {t.price}</span>
+                                        {t.deadline && <span className="text-[10px] font-bold text-red-400 flex items-center gap-1 border border-red-900/50 px-2 py-1 rounded"><Icon name="Calendar" size={10}/> {t.deadline}</span>}
+                                    </div>
+                                    <h3 className="text-xl font-bold mb-2 leading-tight">{t.title}</h3>
+                                    <p className="text-sm opacity-80 mb-4 max-w-xl whitespace-pre-wrap">{t.desc}</p>
+                                    <div className="text-xs opacity-50 flex items-center gap-1"><Icon name="User" size={12}/> {t.creator} [{t.creatorClan?.toUpperCase()}]</div>
+                                </div>
+                                {t.status==='open' && (
+                                    <button onClick={()=>take(t)} className="btn-primary w-full md:w-auto px-6 py-3 text-sm shadow-lg hover:shadow-xl transition text-center">ВЗЯТЬ ЗАКАЗ</button>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                    {tasks.length === 0 && <div className="text-center opacity-30 py-10">НЕТ АКТИВНЫХ ЗАКАЗОВ</div>}
+                </div>
+            </div>
+        );
+    };
+
+    // --- LEADERBOARD (REAL DATA) ---
+    const Leaderboard = () => {
+        const [stats, setStats] = useState({ ray: 0, auk: 0, badger: 0 });
+        const [topAgents, setTopAgents] = useState([]);
+        const [loading, setLoading] = useState(true);
+
+        useEffect(() => {
+            const { db, collection, onSnapshot } = window.FB;
+            // Fetch ALL users to calculate totals
+            const unsub = onSnapshot(collection(db, "users"), (s) => {
+                const allUsers = s.docs.map(d => d.data());
+                
+                // Calc Clan Totals
+                const newStats = { ray: 0, auk: 0, badger: 0 };
+                allUsers.forEach(u => {
+                    if(u.clan && newStats[u.clan] !== undefined) {
+                        newStats[u.clan] += (u.xp || 0);
+                    }
+                });
+                setStats(newStats);
+
+                // Calc Top Agents
+                const sorted = [...allUsers].sort((a,b) => (b.xp || 0) - (a.xp || 0)).slice(0, 10);
+                setTopAgents(sorted);
+                setLoading(false);
+            });
+            return () => unsub();
+        }, []);
+
+        if(loading) return <div className="p-10 text-center opacity-50">ЗАГРУЗКА ДАННЫХ С СЕРВЕРА...</div>;
+
+        // Determine leader
+        const leader = Object.keys(stats).reduce((a, b) => stats[a] > stats[b] ? a : b);
+
+        return (
+            <div className="animate-fade-in glass p-4 md:p-8 text-center max-w-4xl mx-auto">
+                <h2 className="accent-text text-2xl md:text-3xl mb-8">WEEKLY CLAN WAR (REAL-TIME)</h2>
+                
+                {/* CLAN STATS */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div className={`p-6 border rounded-lg relative overflow-hidden ${leader==='ray' ? 'border-[#00E5FF] bg-[#00E5FF]/10 shadow-[0_0_20px_rgba(0,229,255,0.2)]' : 'border-white/10 bg-white/5'}`}>
+                         {leader==='ray' && <div className="absolute top-2 right-2 text-xs bg-[#00E5FF] text-black font-bold px-2 rounded">LEADER</div>}
+                        <div className="text-4xl font-orbitron font-bold text-[#00E5FF] mb-2">RAY</div>
+                        <div className="text-sm text-gray-400">{stats.ray} XP</div>
+                    </div>
+                    <div className={`p-6 border rounded-lg relative overflow-hidden ${leader==='auk' ? 'border-white bg-white/10 shadow-[0_0_20px_rgba(255,255,255,0.2)]' : 'border-white/10 bg-white/5'}`}>
+                        {leader==='auk' && <div className="absolute top-2 right-2 text-xs bg-white text-black font-bold px-2 rounded">LEADER</div>}
+                        <div className="text-4xl font-inter font-bold text-white mb-2">AUK</div>
+                        <div className="text-sm text-gray-400">{stats.auk} XP</div>
+                    </div>
+                    <div className={`p-6 border rounded-lg relative overflow-hidden ${leader==='badger' ? 'border-[#FF9F1C] bg-[#FF9F1C]/10 shadow-[0_0_20px_rgba(255,159,28,0.2)]' : 'border-white/10 bg-white/5'}`}>
+                        {leader==='badger' && <div className="absolute top-2 right-2 text-xs bg-[#FF9F1C] text-black font-bold px-2 rounded">LEADER</div>}
+                        <div className="text-4xl font-rajdhani font-bold text-[#FF9F1C] mb-2">BADGER</div>
+                        <div className="text-sm text-gray-400">{stats.badger} XP</div>
+                    </div>
+                </div>
+                
+                {/* TOP AGENTS */}
+                <div className="text-left">
+                    <h3 className="text-sm font-bold opacity-50 mb-4 uppercase tracking-widest border-b border-white/10 pb-2">Top Agents (Global)</h3>
+                    <div className="space-y-2">
+                        {topAgents.map((u, i) => (
+                            <div key={i} className="flex justify-between items-center p-3 hover:bg-white/5 rounded transition">
+                                <div className="flex items-center gap-4 overflow-hidden">
+                                    <span className="font-mono text-gray-500 w-6">#{i+1}</span>
+                                    <div className="font-bold truncate">{u.nick}</div>
+                                </div>
+                                <div className="flex items-center gap-2 md:gap-4 shrink-0">
+                                    <span className="text-[10px] md:text-xs bg-white/10 px-2 py-1 rounded border border-white/10">{u.clan?.toUpperCase()}</span>
+                                    <span className="font-mono font-bold text-yellow-500 w-16 text-right">{u.xp || 0} XP</span>
+                                </div>
+                            </div>
+                        ))}
+                        {topAgents.length === 0 && <div className="text-center opacity-30 text-sm py-4">NO AGENTS FOUND</div>}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    // --- AUTH & PSYCH TEST (UNCHANGED LOGIC, JUST RENDER) ---
+    const Auth = ({ onLogin }) => {
+        const [isReg, setIsReg] = useState(false);
+        const [step, setStep] = useState(0); 
+        const [testScore, setTestScore] = useState({ray:0, auk:0, badger:0});
+        
+        const questions = [
+            { q: "В хаосе битвы ты ищешь...", a: [{t:"Четкий план и структуру", v:"auk"}, {t:"Слабое место противника", v:"ray"}, {t:"Любое оружие под рукой", v:"badger"}] },
+            { q: "Твоя главная сила это...", a: [{t:"Глубина мысли и анализ", v:"ray"}, {t:"Точность и дисциплина", v:"auk"}, {t:"Ярость и выносливость", v:"badger"}] },
+            { q: "Твой идеальный дом...", a: [{t:"Подземный бункер", v:"badger"}, {t:"Высокая башня", v:"auk"}, {t:"Подводная станция", v:"ray"}] },
+            { q: "Предательство карается...", a: [{t:"Изгнанием из системы", v:"auk"}, {t:"Полным забвением", v:"ray"}, {t:"Мгновенной расплатой", v:"badger"}] },
+            { q: "Твоя стихия...", a: [{t:"Холодный лед", v:"auk"}, {t:"Темная вода", v:"ray"}, {t:"Дикий огонь", v:"badger"}] },
+            { q: "Как ты решаешь конфликт?", a: [{t:"Иду напролом", v:"badger"}, {t:"Ищу компромисс", v:"ray"}, {t:"Действую по протоколу", v:"auk"}] },
+            { q: "Чего ты боишься?", a: [{t:"Хаоса и беспорядка", v:"auk"}, {t:"Быть прочитанным", v:"ray"}, {t:"Показать слабость", v:"badger"}] },
+        ];
+
+        const handleAuth = async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            try {
+                if(isReg) {
+                    const res = await window.FB.createUserWithEmailAndPassword(window.FB.auth, fd.get('email'), fd.get('pass'));
+                    const isSupreme = fd.get('phone') === ADMIN_PHONE;
+                    window.tempUser = { 
+                        uid: res.user.uid, email: fd.get('email'), realName: fd.get('name'), phone: fd.get('phone'), nick: fd.get('nick'),
+                        rank: isSupreme ? 8 : 0 
+                    };
+                    if(isSupreme) {
+                         await window.FB.setDoc(window.FB.doc(window.FB.db, "users", window.tempUser.uid), {
+                            ...window.tempUser, clan: 'none', banned: false, joinDate: new Date().toISOString()
+                        });
+                        window.location.reload();
+                    } else { setStep(1); }
+                } else {
+                    await window.FB.signInWithEmailAndPassword(window.FB.auth, fd.get('email'), fd.get('pass'));
+                }
+            } catch(e) { alert(e.message); }
+        };
+
+        const handleAnswer = async (val) => {
+            const newScore = {...testScore, [val]: testScore[val]+1};
+            setTestScore(newScore);
+            if(step < questions.length) {
+                setStep(step+1);
+            } else {
+                const winner = Object.keys(newScore).reduce((a,b) => newScore[a] > newScore[b] ? a : b);
+                await window.FB.setDoc(window.FB.doc(window.FB.db, "users", window.tempUser.uid), {
+                    ...window.tempUser, clan: winner, xp: 0, banned: false, joinDate: new Date().toISOString()
+                });
+                window.location.reload();
+            }
+        };
+
+        if(step > 0) {
+            const q = questions[step-1];
+            const progress = (step / questions.length) * 100;
+            return (
+                <div className="h-screen flex items-center justify-center relative z-10 p-4">
+                    <div className="glass p-6 md:p-8 max-w-lg w-full text-center animate-fade-in border-t border-white/20">
+                        <div className="w-full bg-gray-800 h-1 mb-6 rounded-full overflow-hidden"><div className="bg-white h-full transition-all duration-500" style={{width: `${progress}%`}}></div></div>
+                        <h2 className="text-xs md:text-sm font-bold mb-6 tracking-[0.3em] opacity-60">PSYCH EVALUATION: {step}/{questions.length}</h2>
+                        <p className="text-xl md:text-2xl mb-8 md:mb-10 font-light">{q.q}</p>
+                        <div className="space-y-3">
+                            {q.a.map((opt, i) => (
+                                <button key={i} onClick={()=>handleAnswer(opt.v)} className="w-full p-4 md:p-5 border border-white/10 hover:bg-white/10 hover:border-white/40 text-left rounded transition flex justify-between group">
+                                    <span>{opt.t}</span>
+                                    <span className="opacity-0 group-hover:opacity-100 transition">→</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="h-screen flex items-center justify-center relative z-10 p-4">
+                <div className="glass p-8 md:p-10 max-w-md w-full animate-fade-in border-t-4 border-white/20">
+                    <h1 className="text-5xl md:text-6xl font-black text-center mb-2 tracking-tighter font-orbitron">NEO</h1>
+                    <p className="text-center text-xs tracking-[0.8em] mb-10 opacity-60">SYSTEM TOTEM</p>
+                    <form onSubmit={handleAuth} className="space-y-4">
+                        {isReg && (
+                            <>
+                                <input name="name" placeholder="ФИО (Реальное имя)" required className="auth-input w-full p-4 rounded" />
+                                <input name="phone" placeholder="Телефон (+7...)" required className="auth-input w-full p-4 rounded" />
+                                <input name="nick" placeholder="Никнейм" required className="auth-input w-full p-4 rounded" />
+                            </>
+                        )}
+                        <input name="email" type="email" placeholder="Email" required className="auth-input w-full p-4 rounded" />
+                        <input name="pass" type="password" placeholder="Пароль" required className="auth-input w-full p-4 rounded" />
+                        <button className="w-full bg-white text-black font-bold py-4 rounded hover:bg-gray-200 transition uppercase tracking-widest text-sm mt-4">
+                            {isReg ? 'Присоединиться' : 'Войти'}
+                        </button>
+                    </form>
+                    <button onClick={()=>setIsReg(!isReg)} className="w-full mt-6 text-xs opacity-50 hover:opacity-100 hover:underline transition">
+                        {isReg ? "Уже есть аккаунт? Вход" : "Нет аккаунта? Регистрация"}
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
+    const App = () => {
+        const [user, setUser] = useState(null);
+        const [loading, setLoading] = useState(true);
+        const [view, setView] = useState('dash');
+        const [godMode, setGodMode] = useState(false);
+        const [menuOpen, setMenuOpen] = useState(false);
+
+        useEffect(() => {
+            const unsub = window.FB.onAuthStateChanged(window.FB.auth, u => {
+                if(u) {
+                    window.FB.onSnapshot(window.FB.doc(window.FB.db, "users", u.uid), s => {
+                        if(s.exists()) setUser({...s.data(), uid: u.uid, email: u.email});
+                        setLoading(false);
+                    });
+                } else { setUser(null); setLoading(false); }
+            });
+            return () => unsub();
+        }, []);
+
+        if(loading) return <div className="h-screen flex items-center justify-center bg-black text-xs tracking-[0.5em] animate-pulse">LOADING ECOSYSTEM...</div>;
+        if(!user) return <><Background3D clan="none"/><Auth/></>;
+        if(user.banned) return <div className="h-screen flex items-center justify-center bg-black text-red-600 text-5xl font-black tracking-tighter">BANNED</div>;
+
+        const theme = getTheme(user.clan);
+        document.body.className = `theme-${theme.id}`; 
+        const isAdmin = user.rank === 8 || user.phone === ADMIN_PHONE;
+
+        return (
+            <div className="flex h-screen overflow-hidden relative">
+                <Background3D clan={user.clan} />
+                {godMode && <GodMode onClose={()=>setGodMode(false)} />}
+
+                <button className="md:hidden fixed top-4 right-4 z-50 glass p-2 rounded" onClick={()=>setMenuOpen(!menuOpen)}>
+                    <Icon name={menuOpen ? 'X' : 'Menu'}/>
+                </button>
+
+                <div className={`fixed inset-y-0 left-0 z-40 w-72 glass m-0 md:m-4 md:rounded-xl flex flex-col ${theme.style} transition-transform duration-300 ${menuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+                    <div className="p-8 text-center border-b border-current/10">
+                        <div className="text-3xl font-black font-orbitron tracking-widest">NEO</div>
+                        <div className="text-xs opacity-50 tracking-[0.5em]">TOTEM</div>
+                    </div>
+                    <nav className="flex-1 p-4 space-y-2 mt-4">
+                        {[
+                            {id:'dash', icon:'Briefcase', l:'ЗАКАЗЫ'},
+                            {id:'chat', icon:'MessageSquare', l:'СВЯЗЬ'},
+                            {id:'rank', icon:'Trophy', l:'РЕЙТИНГ'},
+                            {id:'info', icon:'FileText', l:'АРХИВ'}
+                        ].map(i => (
+                            <button key={i.id} onClick={()=>{setView(i.id); setMenuOpen(false);}} 
+                                className={`w-full flex items-center gap-4 p-4 rounded-lg transition font-bold text-sm tracking-wider ${view===i.id ? 'bg-white/10 border-l-4 border-current' : 'opacity-60 hover:opacity-100 hover:bg-white/5'}`}>
+                                <Icon name={i.icon} size={18}/> {i.l}
+                            </button>
+                        ))}
+                    </nav>
+                    {isAdmin && (
+                        <button onClick={()=>setGodMode(true)} className="m-4 p-4 bg-red-900/20 border border-red-500/50 rounded text-red-400 font-bold flex items-center justify-center gap-2 hover:bg-red-900/40 transition tracking-widest text-xs">
+                            <Icon name="ShieldAlert" size={16}/> GOD MODE
+                        </button>
+                    )}
+                    <div className="p-6 border-t border-current/10">
+                        <div className="text-[10px] opacity-50 mb-2 uppercase tracking-widest">Identity</div>
+                        <div className="font-bold truncate text-lg">{user.nick}</div>
+                        <div className={`text-xs mt-1 font-bold ${theme.colors.main}`}>{user.clan?.toUpperCase()}</div>
+                        <button onClick={()=>window.FB.signOut(window.FB.auth)} className="mt-6 text-xs opacity-50 hover:opacity-100 flex items-center gap-2 hover:text-red-400 transition">
+                            <Icon name="LogOut" size={12}/> ВЫХОД
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex-1 md:ml-80 p-4 md:p-8 overflow-hidden flex flex-col h-full">
+                    <header className="glass p-6 mb-6 flex justify-between items-end shrink-0 md:rounded-xl">
+                        <div>
+                            <h1 className={`text-2xl md:text-4xl accent-text font-black tracking-tighter`}>
+                                {view === 'dash' && "JOB MARKET"}
+                                {view === 'chat' && "SECURE COMMS"}
+                                {view === 'rank' && "LEADERBOARD"}
+                                {view === 'info' && "CLAN ARCHIVES"}
+                            </h1>
+                            <p className="text-xs opacity-50 mt-1 hidden md:block">SECURE CONNECTION ESTABLISHED // NODE: {user.clan?.toUpperCase()}</p>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-xs opacity-50 uppercase tracking-widest">Current Rank</div>
+                            <div className="text-sm md:text-xl font-bold border-b-2 border-current inline-block pb-1">{RANKS[user.rank||0].title}</div>
+                        </div>
+                    </header>
+                    
+                    <div className="flex-1 overflow-y-auto custom-scroll pb-20 md:pb-0">
+                        {view === 'dash' && <TaskBoard user={user} theme={theme} isAdmin={isAdmin} />}
+                        {view === 'chat' && <Chat user={user} theme={theme} isAdmin={isAdmin} />}
+                        {view === 'rank' && <Leaderboard />}
+                        {view === 'info' && (
+                            <div className="glass p-6 md:p-12 max-w-5xl mx-auto animate-fade-in md:rounded-xl">
+                                <h2 className="accent-text text-3xl md:text-4xl mb-8 md:mb-12 text-center tracking-widest">CLAN PHILOSOPHY</h2>
+                                <div className="grid gap-8 md:grid-cols-3">
+                                    <div className="bg-[#001F3F]/60 border border-[#00E5FF]/30 p-6 md:p-8 rounded-xl flex flex-col items-center text-center group">
+                                        <div className="text-[#00E5FF] text-4xl md:text-5xl mb-4 md:mb-6 font-orbitron font-bold">RAY</div>
+                                        <div className="text-xs tracking-[0.4em] mb-4 text-[#00E5FF] opacity-70">СКАТ</div>
+                                        <p className="text-sm italic mb-4 font-serif text-gray-300">"Вода точит камень"</p>
+                                        <p className="text-xs text-gray-400 leading-relaxed">Мудрость. Глубина. Поток. Аналитики и стратеги системы.</p>
+                                    </div>
+
+                                    <div className="bg-[#F4F7FA]/10 border border-white/30 p-6 md:p-8 rounded-xl flex flex-col items-center text-center group">
+                                        <div className="text-white text-4xl md:text-5xl mb-4 md:mb-6 font-inter font-bold">AUK</div>
+                                        <div className="text-xs tracking-[0.4em] mb-4 text-white opacity-70">ГАГАРКА</div>
+                                        <p className="text-sm italic mb-4 font-serif text-gray-300">"Видеть всё, действовать точно"</p>
+                                        <p className="text-xs text-gray-400 leading-relaxed">Высота. Наблюдение. Чистота. Координаторы и цифровые снайперы.</p>
+                                    </div>
+
+                                    <div className="bg-[#111]/80 border border-[#FF9F1C]/30 p-6 md:p-8 rounded-xl flex flex-col items-center text-center group">
+                                        <div className="text-[#FF9F1C] text-4xl md:text-5xl mb-4 md:mb-6 font-rajdhani font-bold">BADGER</div>
+                                        <div className="text-xs tracking-[0.4em] mb-4 text-[#FF9F1C] opacity-70">МЕДОЕД</div>
+                                        <p className="text-sm italic mb-4 font-serif text-gray-300">"Страх - это выбор"</p>
+                                        <p className="text-xs text-gray-400 leading-relaxed">Смелость. Защита. Ярость. Штурмовики и защитники.</p>
+                                    </div>
+                                </div>
+                                <div className="mt-8 md:mt-12 p-4 md:p-6 border-t border-white/10 text-center opacity-50 text-xs">
+                                    <p className="tracking-widest uppercase mb-2">The Pact</p>
+                                    <p>Вместе эти три клана образуют идеальный баланс: Разум, Глаза и Кулак.</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+</script>
+</body>
+</html>
